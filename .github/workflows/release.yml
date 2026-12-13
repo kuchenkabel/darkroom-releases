@@ -1,0 +1,33 @@
+name: Version veröffentlichen
+
+on:
+  push:
+    branches: [main]
+    paths: [Darkroom.zip, BUILD]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nummer lesen
+        id: build
+        run: echo "number=$(tr -dc '0-9' < BUILD)" >> "$GITHUB_OUTPUT"
+      - name: Als Release bereitstellen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ steps.build.outputs.number }}
+          name: Darkroom Build ${{ steps.build.outputs.number }}
+          make_latest: true
+          body: |
+            Darkroom für macOS (Apple Silicon und Intel).
+
+            Erste Installation: Darkroom.zip laden, entpacken, Darkroom.app in „Programme“ ziehen.
+            Beim ersten Öffnen einmal freigeben: Systemeinstellungen → Datenschutz & Sicherheit → „Trotzdem öffnen“.
+
+            Danach aktualisiert sich Darkroom selbst (Menü Darkroom → Nach Updates suchen …).
+          files: Darkroom.zip
